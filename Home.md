@@ -14,6 +14,7 @@ Here are the planned changes for 2017Q4 and 2018Q1.
     - Options available to run your Spark job at scale 
 - Re-write examples
 - Remove the need for EventHubs-specific progress tracking directory 
+- Allow users to disable progress tracking and manage offsets themselves. 
 - Per partition configuration for starting offsets, starting enqueue times, and max rates.
 - Allow users to start stream from START_OF_STREAM and END_OF_STREAM.
 - Per stream configuration of receiver timeout, operation timeout

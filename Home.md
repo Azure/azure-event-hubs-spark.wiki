@@ -23,5 +23,6 @@ Here are the planned changes for 2017Q4 and 2018Q1.
     - Artifact IDs will change to azure-eventhubs-spark_2.11 and azure-eventhubs-databricks_2.11
 - Support URIs in addition to namespace names in order to support non-public clouds running EventHubs. 
 - Add support for writing RDDs back to any other EventHubs instance. 
+- Look into back pressure support 
 
 If there is anything you'd like to see added to this list, please open an issue. 👍 

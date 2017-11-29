@@ -26,4 +26,6 @@ Here are the planned changes for 2017Q4 and 2018Q1.
 - Look into back pressure support 
 - Pool EventHubs Receivers to avoid excessive receiver opens/closes
 
+In addition to these changes, it seems a lot of the traffic comes from Azure Docs (https://docs.microsoft.com/en-us/azure/), however much of that documentation links to out of date repos and has old information. This needs attention after the above changes are handled. 
+
 If there is anything you'd like to see added to this list, please open an issue. 👍 

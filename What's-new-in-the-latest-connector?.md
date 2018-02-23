@@ -2,32 +2,56 @@
 
 Hello! 
 
-For the past few months, we've been hard at work re-doing the EventHubs connector for Apache Spark. There have been a number of changes, and I wanted to quickly summarize what's changed in the library. This intended for users familiar with the old library. If you're new to the library, then please see the "docs" directory within the repo itself. :) 
+For the past few months, we've been hard at work re-doing the EventHubs connector for Apache Spark. There have been a number of changes, and I wanted to quickly summarize what's changed in the library. This is intended for users familiar with the old library. If you're new to the library, then please see the "docs" directory within the repo itself :)  
 
 ## Major Changes:
 
 ### No more progress tracker. 
 
-The progress tracker was used for two reasons: (1) checkpointing and (2) to communicate the last byte offset that was read from the Spark Executor to the Spark Driver. The communication of the last byte offset from the Executor to the Driver caused the Driver to wait for all tasks within a specific batch to complete. Additionally, this caused N reads and N writes to an HDFS-compatible file system *every batch*. As you can imagine, the wait and the frequent I/O caused huge performance issues with the previous library and limited the number of concurrent jobs to 1. These limitations no longer exist, there is no progress tracker, and we don't have frequent I/O with the file system. 
+The progress tracker was used for two reasons: (1) checkpointing and (2) to communicate the last byte offset that was read from the Spark Executor to the Spark Driver. The communication of the last byte offset from the Executor to the Driver caused the Driver to wait for all tasks within a specific batch to complete. Additionally, this caused `N` reads and `N` writes to an HDFS-compatible file system *every batch* where `N` is the number of partitions in your EventHubs. As you can imagine, the wait and the frequent I/O caused huge performance issues with the previous library and limited the number of concurrent jobs to 1. These limitations no longer exist, there is no progress tracker, and we don't have frequent I/O with the file system. 
 
 ### Switched to Sequence Number based filtering. 
 
-In the new connector, we use sequence numbers to consume events from EventHubs. This allows us to know the start and end point of each batch deterministically. In other words, 1000 events from sequence number `X` is simply `X + 1000` whereas 1000 events from byte offset `Y` cannot be known apriori. 
+In the new connector, we use sequence numbers to consume events from EventHubs. This allows us to know the start and end point of each batch deterministically. In other words, 1000 events from sequence number `X` is simply `X + 1000` whereas 1000 events from byte offset `Y` cannot be known apriori. This (plus the progress tracker being removed) allows us to have concurrent jobs. 
 
-Between these two changes, the entire codebase was rewritten - all concurrency bugs (i.e. multiple threads writing to the same HDFS Path at once), enqueue time filtering not working, no concurrent jobs, long waits between batches, etc have all been solved. Additionally, all unit and integration tests have been rewritten. We also have the new connector regularly stress tested. 
+### Parallelization
 
-In addition to the codebase re-write, the documentation needed to be re-done. *All new documentation has been written and there are no undocumented options/parameters for the user!* 
+All API calls (and anything else really) that can be done in parallel have been parallelized. If you see anything that isn't, please open an issue or make a PR. 
+
+### Documentation Re-write
+
+There is all new documentation and there are no undocumented options/parameters anymore :) 
+
+Between these changes, the entire codebase was rewritten. All major issues haven't been observed and the code has been written such that a path to a very mature, performant, and stable library is clear.
+
+## Major Additions
+
+## Revamped user config
+All user config is done with the `EventHubsConf` class. Checkout the integration guide in the "docs" directory for more info. 
+
+## Connection Pooling 
+
+There is now a static connection pool per JVM so that EventHubClients are reused across batches. In the old connector, `N` TCP connections were created and `N` TCP connections were destroyed *every batch*. Now connections are created when none are available in the pool and they expire after 5 minutes of idle time. 
+
+## Thread pooling
+
+In the old Java client, each EventHubClient had one thread dedicated to it. With the 1.0.0 release, we can now provide our own thread pool. In the case of Spark, threads are created on demand (and the pool is empty) and are destroyed after the idle time is reach. We use Java's `cachedThreadPool`, so check their docs for specifics! 
+
+## EventHubsSink 
+
+We now have a sink! You can write your query output to EventHubs using the EventHubsSink. 
+
+## Additional improvements/Features 
 
 In addition, we have many new improvements: 
+
 - Spark 2.3 and Spark 2.2 Support
 - Databricks (and Azure Databricks) support
 - Spark core support
-- Added an EventHubsSink to Structured Streaming 
 - Moved to EventHubs Java Client 1.0.0
-- Thread pooling between multiple EventHubClients
-- Connection pooling between multiple EventHubClients and across batches
 - Java support in Spark Streaming 
-- Allow users to manage their own offsets
+- Batch-styled reads and writes are supported in Structured Streaming 
+- Allow users to manage their own offsets with the `HasOffsetRanges` trait. See the integration guide for details! 
 - Per partition configuration for starting positions, ending positions, and max rates.
 - Users can start their jobs from START_OF_STREAM and END_OF_STREAM
 - EventHubs receiver timeout and operation timeout are now configurable 

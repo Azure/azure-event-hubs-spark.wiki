@@ -8,7 +8,7 @@ For the past few months, we've been hard at work re-doing the EventHubs connecto
 
 The progress tracker was used for two reasons: (1) checkpointing and (2) to communicate the last byte offset that was read from the Spark Executor to the Spark Driver. The communication of the last byte offset from the Executor to the Driver caused the Driver to wait for all tasks within a specific batch to complete. Additionally, this caused `N` reads and `N` writes to an HDFS-compatible file system *every batch* where `N` is the number of partitions in your EventHubs. As you can imagine, the wait and the frequent I/O caused huge performance issues with the previous library and limited the number of concurrent jobs to 1. These limitations no longer exist, there is no progress tracker, and we don't have frequent I/O with the file system. 
 
-### Switched to Sequence Number based filtering. 
+### Switched to sequence number filtering. 
 
 In the new connector, we use sequence numbers to consume events from EventHubs. This allows us to know the start and end point of each batch deterministically. In other words, 1000 events from sequence number `X` is simply `X + 1000` whereas 1000 events from byte offset `Y` cannot be known apriori. This (plus the progress tracker being removed) allows us to have concurrent jobs. 
 
@@ -16,7 +16,7 @@ In the new connector, we use sequence numbers to consume events from EventHubs. 
 
 All API calls (and anything else really) that can be done in parallel have been parallelized. If you see anything that isn't, please open an issue or make a PR. 
 
-### Documentation Re-write
+### Documentation Rewrite
 
 There is all new documentation and there are no undocumented options/parameters anymore :) 
 
@@ -27,7 +27,7 @@ Between these changes, the entire codebase was rewritten. All major issues haven
 ## Revamped user config
 All user config is done with the `EventHubsConf` class. Checkout the integration guide in the "docs" directory for more info. 
 
-## Connection Pooling 
+## Connection pooling 
 
 There is now a static connection pool per JVM so that EventHubClients are reused across batches. In the old connector, `N` TCP connections were created and `N` TCP connections were destroyed *every batch*. Now connections are created when none are available in the pool and they expire after 5 minutes of idle time. 
 

@@ -39,7 +39,7 @@ In the old Java client, each EventHubClient had one thread dedicated to it. With
 
 We now have a sink! You can write your query output to EventHubs using the EventHubsSink. 
 
-## Additional improvements/Features 
+## Additional improvements/features 
 
 In addition, we have many new improvements: 
 

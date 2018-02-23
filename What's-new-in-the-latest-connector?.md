@@ -24,18 +24,18 @@ Between these changes, the entire codebase was rewritten. All major issues haven
 
 ## Major Additions
 
-## Revamped user config
+### Revamped user config
 All user config is done with the `EventHubsConf` class. Checkout the integration guide in the "docs" directory for more info. 
 
-## Connection pooling 
+### Connection pooling 
 
 There is now a static connection pool per JVM so that EventHubClients are reused across batches. In the old connector, `N` TCP connections were created and `N` TCP connections were destroyed *every batch*. Now connections are created when none are available in the pool and they expire after 5 minutes of idle time. 
 
-## Thread pooling
+### Thread pooling
 
 In the old Java client, each EventHubClient had one thread dedicated to it. With the 1.0.0 release, we can now provide our own thread pool. In the case of Spark, threads are created on demand (and the pool is empty) and are destroyed after the idle time is reach. We use Java's `cachedThreadPool`, so check their docs for specifics! 
 
-## EventHubsSink 
+### EventHubsSink 
 
 We now have a sink! You can write your query output to EventHubs using the EventHubsSink. 
 

@@ -1,5 +1,3 @@
-# What's Changed in the Latest Connector? 
-
 Hello! 
 
 For the past few months, we've been hard at work re-doing the EventHubs connector for Apache Spark. There have been a number of changes, and I wanted to quickly summarize what's changed in the library. This is intended for users familiar with the old library. If you're new to the library, then please see the "docs" directory within the repo itself :)  

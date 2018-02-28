@@ -63,7 +63,7 @@ In addition, we have many new improvements:
 - README is revamped
 - Non-public and international clouds are properly supported
 
-## Migration Assitance
+## Migration Assistance
 
 ### Example 1: Structured Streaming
 

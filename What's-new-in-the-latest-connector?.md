@@ -6,7 +6,7 @@ For the past few months, we've been hard at work re-doing the EventHubs connecto
 
 - [Major Changes](#major-changes)
 - [Major Additions](#major-additions)
-- [Additional Improvements/Features](#additional-improvements/features)
+- [Additional Improvements/Features](#additional-improvementsfeatures)
 - [Migration Assistance: Side-by-Side Examples](#migration-assistance:side-by-side-examples)
 
 ## Major Changes:

@@ -46,6 +46,10 @@ In the old Java client, each EventHubClient had one thread dedicated to it. With
 
 We now have a sink! You can write your query output to EventHubs using the EventHubsSink. 
 
+### Preferred location
+
+Spark now consistently schedules partitions on the same executors across batches. This will allow us to use a prefetch queue across batches in future releases. 
+
 ## Additional Improvements/Features 
 
 In addition, we have many new improvements: 

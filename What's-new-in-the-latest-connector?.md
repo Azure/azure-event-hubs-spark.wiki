@@ -7,7 +7,7 @@ For the past few months, we've been hard at work re-doing the EventHubs connecto
 - [Major Changes](#major-changes)
 - [Major Additions](#major-additions)
 - [Additional Improvements/Features](#additional-improvementsfeatures)
-- [Migration Assistance: Side-by-Side Examples](#migration-assistance:-side-by-side-examples)
+- [Migration Assistance: Side-by-Side Examples](#migration-assistance)
 
 ## Major Changes:
 
@@ -63,7 +63,7 @@ In addition, we have many new improvements:
 - README is revamped
 - Non-public and international clouds are properly supported
 
-## Migration Assitance: Side-By-Side Examples 
+## Migration Assitance
 
 ### Example 1: Structured Streaming
 

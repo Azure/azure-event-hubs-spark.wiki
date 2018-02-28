@@ -60,7 +60,7 @@ In addition, we have many new improvements:
 
 ## Migration Assitance: Side-By-Side Examples 
 
-### Example 1 
+### Example 1: Structured Streaming
 
 #### Old library
 
@@ -86,21 +86,21 @@ val eventhubParameters = Map[String, String] (
 )
 
 val spark = SparkSession.builder().getOrCreate()
-val df = spark.readStream
+
+val reader = spark.readStream
   .format("eventhubs")
   .options(eventhubParameters)
-  .load()
+
+val eventhubs = reader.load()
+  .selectExpr("CAST (body as STRING)")
+  .select("body")
+  .as[String]
 
 val query = df.writeStream
   .outputMode("append")
-  .trigger(ProcessingTime("10 seconds"))
-  .option("checkpointLocation", checkpointLocation)
-  .format("parquet")
-  .option("path", outputPath + "/ETL")
-  .partitionBy("creationTime")
-  .start()
+  .format("console")
 
-  query.awaitTermination()
+  query.start().awaitTermination()
 }
 ```
 
@@ -121,20 +121,77 @@ val ehConf = EventHubsConf(cs)
 
 val spark = SparkSession.builder().getOrCreate()
 
-val df = spark.readStream
+val reader = spark.readStream
   .format("eventhubs")
   .options(ehConf.toMap)
-  .load()
 
-val query = df.writeStream
+val eventhubs = reader.load()
+  .select("body")
+  .as[String]
+
+val query = eventhubs.writeStream
   .outputMode("append")
-  .trigger(ProcessingTime("10 seconds"))
-  .option("checkpointLocation", checkpointLocation)
-  .format("parquet")
-  .option("path", outputPath + "/ETL")
-  .partitionBy("creationTime")
-  .start()
+  .format("console")
 
-  query.awaitTermination()
+  query.start().awaitTermination()
 }
+```
+
+### Example 2: Spark Streaming
+
+#### Old Library
+
+```scala
+val progressDir = "some_path"
+val policyName = "policy_name"
+val policykey = "policy_key"
+val eventHubNamespace = "namespace"
+val eventHubName = "name"
+val batchDuration = Seconds(500)
+
+val eventhubParameters = Map[String, String] (
+  "eventhubs.policyname" -> policyName,
+  "eventhubs.policykey" -> policykey,
+  "eventhubs.namespace" -> eventHubNamespace,
+  "eventhubs.name" -> eventHubName,
+  "eventhubs.partition.count" -> "32",
+  "eventhubs.consumergroup" -> "$Default"
+)
+
+val ssc = new StreamingContext(new SparkContext(), Seconds(batchDuration))
+
+val directStream = EventHubsUtils.createDirectStreams(
+  ssc,
+  progressDir,
+  Map(eventHubName -> eventhubParameters))
+
+directStream.foreachRDD { rdd =>
+  rdd.take(10).foreach(println)
+}
+
+ssc.start().awaitTermination()
+```
+
+#### New Library 
+
+```scala
+val batchDuration = Seconds(30)
+
+val cs = ConnectionStringBuilder()
+  .setNamespaceName("namespace")
+  .setEventHubName("name")
+  .setSasKeyName("key name")
+  .setSasKey("key")
+  .build
+val ehConf = EventHubsConf(cs)
+
+val ssc = new StreamingContext(new SparkContext(), Seconds(batchDuration))
+
+val directStream = EventHubsUtils.createDirectStream(ssc, ehConf)
+
+directStream.foreachRDD { rdd =>
+  rdd.take(10).foreach(println)
+}
+
+ssc.start().awaitTermination()
 ```

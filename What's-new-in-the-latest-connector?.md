@@ -1,6 +1,8 @@
 Hello! 
 
-For the past few months, we've been hard at work re-doing the EventHubs connector for Apache Spark. There have been a number of changes, and I wanted to quickly summarize what's changed in the library. This is intended for users familiar with the old library. If you're new to the library, then please see the "docs" directory within the repo itself :)  
+For the past few months, we've been hard at work re-doing the EventHubs connector for Apache Spark. There have been a number of changes, and I wanted to quickly summarize what has changed in the library. This is intended for users familiar with the old library. If you're new to the library, then please see the "docs" directory within the repo itself :)  
+
+At the end of this doc there are side-by-side comparisons of examples written with the old and new library. The intent is to show what it will take to migrate to the new library. 
 
 ## Major Changes:
 
@@ -55,3 +57,82 @@ In addition, we have many new improvements:
 - EventHubs receiver timeout and operation timeout are now configurable 
 - README is revamped
 - Non-public and international clouds are properly supported
+
+## Migration Assitance: Side-By-Side Examples 
+
+### Example 1 
+
+#### Old library
+
+```scala
+val progressDir = "progress_dir"
+val policyName = "policy_name"
+val policyKey = "policy_key"
+val eventHubNamespace = "namespace"
+val eventHubName = "name"
+val maxRate = 500
+val checkpointLocation = "checkpoint_location"
+val outputPath = "output path"
+
+val eventhubParameters = Map[String, String] (
+  "eventhubs.policyname" -> policyName,
+  "eventhubs.policykey" -> policyKey,
+  "eventhubs.namespace" -> eventHubNamespace,
+  "eventhubs.name" -> eventHubName,
+  "eventhubs.partition.count" -> "32",
+  "eventhubs.consumergroup" -> "$Default",
+  "eventhubs.progressTrackingDir" -> progressDir,
+  "eventhubs.maxRate" -> s"$maxRate"
+)
+
+val spark = SparkSession.builder().getOrCreate()
+val df = spark.readStream
+  .format("eventhubs")
+  .options(eventhubParameters)
+  .load()
+
+val query = df.writeStream
+  .outputMode("append")
+  .trigger(ProcessingTime("10 seconds"))
+  .option("checkpointLocation", checkpointLocation)
+  .format("parquet")
+  .option("path", outputPath + "/ETL")
+  .partitionBy("creationTime")
+  .start()
+
+  query.awaitTermination()
+}
+```
+
+#### New library
+val checkpointLocation = "checkpoint_location"
+val outputPath = "output_path"
+
+val cs = ConnectionStringBuilder()
+  .setNamespaceName("namespace")
+  .setEventHubName("name")
+  .setSasKeyName("key name")
+  .setSasKey("key")
+  .build
+val ehConf = EventHubsConf(cs)
+  .maxEventsPerTrigger(500)
+
+val spark = SparkSession.builder().getOrCreate()
+
+val df = spark.readStream
+  .format("eventhubs")
+  .options(ehConf.toMap)
+  .load()
+
+val query = df.writeStream
+  .outputMode("append")
+  .trigger(ProcessingTime("10 seconds"))
+  .option("checkpointLocation", checkpointLocation)
+  .format("parquet")
+  .option("path", outputPath + "/ETL")
+  .partitionBy("creationTime")
+  .start()
+
+  query.awaitTermination()
+}
+```

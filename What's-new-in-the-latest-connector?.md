@@ -23,7 +23,7 @@ In the new connector, we use sequence numbers to consume events from EventHubs. 
 
 All API calls (and anything else really) that can be done in parallel have been parallelized. If you see anything that isn't, please open an issue or make a PR. 
 
-### Documentation Rewrite
+### Documentation rewrite
 
 There is all new documentation and there are no undocumented options/parameters anymore :) 
 

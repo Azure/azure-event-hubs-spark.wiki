@@ -2,7 +2,12 @@ Hello!
 
 For the past few months, we've been hard at work re-doing the EventHubs connector for Apache Spark. There have been a number of changes, and I wanted to quickly summarize what has changed in the library. This is intended for users familiar with the old library. If you're new to the library, then please see the "docs" directory within the repo itself :)  
 
-At the end of this doc there are side-by-side comparisons of examples written with the old and new library. The intent is to show what it will take to migrate to the new library. 
+## Table of Contents:
+
+- [Major Changes](#major-changes)
+- [Major Additions](#major-additions)
+- [Additional Improvements/Features](#additional-improvements/features)
+- [Migration Assistance: Side-by-Side Examples](#migration-assistance:side-by-side-examples)
 
 ## Major Changes:
 
@@ -41,7 +46,7 @@ In the old Java client, each EventHubClient had one thread dedicated to it. With
 
 We now have a sink! You can write your query output to EventHubs using the EventHubsSink. 
 
-## Additional improvements/features 
+## Additional Improvements/Features 
 
 In addition, we have many new improvements: 
 

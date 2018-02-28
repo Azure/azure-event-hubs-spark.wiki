@@ -105,6 +105,8 @@ val query = df.writeStream
 ```
 
 #### New library
+
+```scala
 val checkpointLocation = "checkpoint_location"
 val outputPath = "output_path"
 

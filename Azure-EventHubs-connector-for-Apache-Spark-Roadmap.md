@@ -1,4 +1,4 @@
-Many changes are already about to be merged - see the other doc that's listed in the sidebar for info on that!
+Many changes are already about to be merged - see [What's new in the latest connector?](https://github.com/Azure/azure-event-hubs-spark/wiki/What's-new-in-the-latest-connector%3F) for more details on that!
 
 #### Features on our radar
 

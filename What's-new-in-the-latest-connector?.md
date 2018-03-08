@@ -117,8 +117,10 @@ query.start().awaitTermination()
 ```scala
 val checkpointLocation = "checkpoint_location"
 
-// To connect to an Event Hub, EntityPath is required as part of the connection string.
-// Here, we assume that the connection string from the Azure portal does not have the EntityPath part.
+// To connect to an Event Hub, EntityPath is required
+// as part of the connection string. Here, we assume that
+// the connection string from the Azure portal does not have
+// the EntityPath part.
 val connectionString = ConnectionStringBuilder("{EVENT HUB CONNECTION STRING FROM AZURE PORTAL}")
   .setEventHubName("{EVENT HUB NAME}")
   .build

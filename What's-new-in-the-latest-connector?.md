@@ -102,7 +102,6 @@ val reader = spark.readStream
 
 val eventhubs = reader.load()
   .selectExpr("CAST (body as STRING)")
-  .select("body")
   .as[String]
 
 val query = df.writeStream
@@ -126,16 +125,17 @@ val cs = ConnectionStringBuilder()
   .setSasKey("key")
   .build
 val ehConf = EventHubsConf(cs)
-  .maxEventsPerTrigger(500)
+  .setMaxEventsPerTrigger(500)
 
 val spark = SparkSession.builder().getOrCreate()
+import spark.implicits._
 
 val reader = spark.readStream
   .format("eventhubs")
   .options(ehConf.toMap)
 
 val eventhubs = reader.load()
-  .select("body")
+  .select("CAST (body AS STRING)")
   .as[String]
 
 val query = eventhubs.writeStream
@@ -178,7 +178,8 @@ directStream.foreachRDD { rdd =>
   rdd.take(10).foreach(println)
 }
 
-ssc.start().awaitTermination()
+ssc.start()
+ssc.awaitTermination()
 ```
 
 #### New Library 
@@ -202,5 +203,6 @@ directStream.foreachRDD { rdd =>
   rdd.take(10).foreach(println)
 }
 
-ssc.start().awaitTermination()
+ssc.start()
+ssc.awaitTermination()
 ```

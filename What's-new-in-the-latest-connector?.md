@@ -81,7 +81,6 @@ val eventHubNamespace = "namespace"
 val eventHubName = "name"
 val maxRate = 500
 val checkpointLocation = "checkpoint_location"
-val outputPath = "output path"
 
 val eventhubParameters = Map[String, String] (
   "eventhubs.policyname" -> policyName,
@@ -117,7 +116,6 @@ query.start().awaitTermination()
 
 ```scala
 val checkpointLocation = "checkpoint_location"
-val outputPath = "output_path"
 
 val cs = ConnectionStringBuilder()
   .setNamespaceName("namespace")

@@ -124,7 +124,6 @@ val connectionString = ConnectionStringBuilder("{CONNECTION STRING FROM AZURE
   .setEventHubName("{EVENT HUB NAME}")
   .build
 val ehConf = EventHubsConf(connectionString)
-  .setMaxEventsPerTrigger(500)
 
 val spark = SparkSession.builder().getOrCreate()
 import spark.implicits._
@@ -134,7 +133,7 @@ val reader = spark.readStream
   .options(ehConf.toMap)
 
 val eventhubs = reader.load()
-  .select("CAST (body AS STRING)")
+  .selectExpr("CAST (body AS STRING)")
   .as[String]
 
 val query = eventhubs.writeStream
@@ -184,25 +183,20 @@ ssc.awaitTermination()
 #### New Library 
 
 ```scala
-val checkpointDir = "checkpoint_dir"
-val batchDuration = Seconds(30)
+// To connect to an Event Hub, EntityPath is required as part
+// of the connection string. Here, we assume that the connection
+// string from the Azure portal does not have the EntityPath part.
+val connectionString = ConnectionStringBuilder("{CONNECTION STRING FROM AZURE PORTAL}")
+  .setEventHubName("{EVENT HUB NAME}")
+  .build
+val ehConf = EventHubsConf(connectionString)
 
-val cs = ConnectionStringBuilder()
-  .setNamespaceName("namespace")
-  .setEventHubName("name")
-  .setSasKeyName("key name")
-  .setSasKey("key")
-  .build
-val ehConf = EventHubsConf(cs)
-
-val ssc = new StreamingContext(new SparkContext(), Seconds(batchDuration))
-ssc.checkpoint(checkpointDir)
+val sparkConf = new SparkConf().setMaster("local[*]").setAppName("sample")
+val ssc = new StreamingContext(sparkConf, Seconds(5))
 
 val directStream = EventHubsUtils.createDirectStream(ssc, ehConf)
 
-directStream.foreachRDD { rdd =>
-  rdd.take(10).foreach(println)
-}
+directStream.foreachRDD { rdd => rdd.take(10).foreach(println) }
 
 ssc.start()
 ssc.awaitTermination()

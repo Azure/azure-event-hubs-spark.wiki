@@ -110,8 +110,7 @@ val query = df.writeStream
   .format("console")
   .option("checkpointLocation", checkpointLocation)
 
-  query.start().awaitTermination()
-}
+query.start().awaitTermination()
 ```
 
 #### New library
@@ -145,8 +144,7 @@ val query = eventhubs.writeStream
   .format("console")
   .option("checkpointLocation", checkpointLocation)
 
-  query.start().awaitTermination()
-}
+query.start().awaitTermination()
 ```
 
 ### Example 2: Spark Streaming

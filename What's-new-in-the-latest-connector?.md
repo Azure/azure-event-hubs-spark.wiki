@@ -95,6 +95,7 @@ val eventhubParameters = Map[String, String] (
 )
 
 val spark = SparkSession.builder().getOrCreate()
+import spark.implicits._
 
 val reader = spark.readStream
   .format("eventhubs")
@@ -107,6 +108,7 @@ val eventhubs = reader.load()
 val query = df.writeStream
   .outputMode("append")
   .format("console")
+  .option("checkpointLocation", checkpointLocation)
 
   query.start().awaitTermination()
 }
@@ -141,6 +143,7 @@ val eventhubs = reader.load()
 val query = eventhubs.writeStream
   .outputMode("append")
   .format("console")
+  .option("checkpointLocation", checkpointLocation)
 
   query.start().awaitTermination()
 }
@@ -185,6 +188,7 @@ ssc.awaitTermination()
 #### New Library 
 
 ```scala
+val checkpointDir = "checkpoint_dir"
 val batchDuration = Seconds(30)
 
 val cs = ConnectionStringBuilder()
@@ -196,6 +200,7 @@ val cs = ConnectionStringBuilder()
 val ehConf = EventHubsConf(cs)
 
 val ssc = new StreamingContext(new SparkContext(), Seconds(batchDuration))
+ssc.checkpoint(checkpointDir)
 
 val directStream = EventHubsUtils.createDirectStream(ssc, ehConf)
 
